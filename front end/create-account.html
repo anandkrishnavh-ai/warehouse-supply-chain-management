@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account - Warehouse Management System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:"Segoe UI",Arial,sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f4f7fb;
+    color:#243447;
+    padding:30px;
+}
+.container{
+    width:100%;
+    max-width:480px;
+    background:white;
+    border-radius:12px;
+    box-shadow:0 8px 30px rgba(0,0,0,.10);
+    padding:34px 38px;
+}
+.logo{
+    width:58px;height:58px;
+    margin:0 auto 12px;
+    border-radius:12px;
+    background:#1e3a5f;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+}
+h1{text-align:center;color:#1e3a5f;font-size:25px}
+.subtitle{text-align:center;color:#718096;font-size:13px;margin:7px 0 25px}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#34495e}
+input,select{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid #d7e0ea;
+    border-radius:7px;
+    outline:none;
+    font-size:14px;
+    background:white;
+}
+input:focus,select:focus{border-color:#2c5282;box-shadow:0 0 0 2px rgba(44,82,130,.08)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.password-note{font-size:11px;color:#8a96a3;margin-top:5px}
+button{
+    width:100%;
+    border:0;
+    border-radius:7px;
+    padding:12px;
+    background:#1e3a5f;
+    color:white;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:5px;
+}
+button:hover{background:#2c5282}
+.login-link{text-align:center;font-size:13px;color:#718096;margin-top:18px}
+.login-link a{color:#2c5282;text-decoration:none;font-weight:600}
+.message{display:none;text-align:center;padding:10px;border-radius:7px;margin-bottom:16px;font-size:13px}
+.success{display:block;background:#e6fffa;color:#276749}
+.error{display:block;background:#fff5f5;color:#c53030}
+@media(max-width:520px){
+    .container{padding:28px 22px}
+    .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">📦</div>
+    <h1>Create Account</h1>
+    <p class="subtitle">Warehouse & Supply Chain Management System</p>
+
+    <div id="message" class="message"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Choose a username" required>
+            </div>
+
+            <div class="form-group">
+    <label for="role">Role</label>
+    <select id="role" required>
+        <option value="Administrator" selected>Administrator</option>
+    </select>
+</div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter your phone number" required>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create a password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+            </div>
+        </div>
+
+        <div class="password-note">Use at least 6 characters for this prototype.</div>
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="login.html">Back to Login</a>
+    </div>
+</div>
+
+
+<script>
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    message.className = "message";
+
+    if (password.length < 6) {
+        message.textContent = "Password must contain at least 6 characters.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        message.classList.add("error");
+        return;
+    }
+
+    const account = {
+        fullName: document.getElementById("fullname").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        role: document.getElementById("role").value,
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        password: password
+    };
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating account...";
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(account)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not create account.");
+        }
+
+        message.textContent = result.message + " Redirecting to login...";
+        message.classList.add("success");
+        form.reset();
+
+        setTimeout(function() {
+            window.location.href = "login.html";
+        }, 1200);
+
+    } catch (error) {
+        message.textContent = error.message || "Could not connect to the server.";
+        message.classList.add("error");
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Create Account";
+    }
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+
+# Maven build files
+target/
+*.class
+*.jar
+*.war
+
+# Local credentials
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Backup files
+*.bak
+*.backup*
+*.old
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Python generated files
+__pycache__/
+*.pyc
